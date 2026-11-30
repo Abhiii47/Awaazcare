@@ -95,4 +95,4 @@ src/
 
 ## Idea Deck
 
-- [AwaazCare_Idea_Deck.pdf](./AwaazCare_Idea_Deck.pdf)
+- [AwaazCare_Idea_Deck.pdf](./AwaazCare_Idea_Deck)
