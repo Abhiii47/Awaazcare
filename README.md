@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AwaazCare
 
-## Getting Started
+**Voice-first, multilingual patient intake and clinician documentation.**  
+Patients speak naturally in any language; clinicians receive structured clinical summaries, urgent red-flag escalations, and diff-verified notes.
 
-First, run the development server:
+> **Disclaimer:** Synthetic data only. Not for clinical use. AwaazCare never diagnoses conditions or recommends treatments.
+
+---
+
+## Features
+
+### Patient Intake (`/patient`)
+- **Any-Language Support:** `Auto / Any` language detection plus English, हिंदी (Hindi), मराठी (Marathi), தமிழ் (Tamil), తెలుగు (Telugu), বাংলা (Bengali), ગુજરાતી (Gujarati), ಕನ್ನಡ (Kannada), മലയാളം (Malayalam), ਪੰਜਾਬੀ (Punjabi), اردو (Urdu), Español, Français, and العربية, including code-mixed speech such as Hinglish.
+- **Voice & Wispr Flow Ready:** Real-time browser `SpeechRecognition` with `MediaRecorder` fallback, `Listen to question` audio playback, and a quick-focus `Wispr Flow` input strip.
+- **Name, Age & 6 Clinical Pillars:** Captures Patient Name, Age/Sex, `Chief Complaint`, `Duration`, `Severity`, `Associated Symptoms`, `Medications`, and `Allergies` — either step-by-step or from a single free-form story.
+- **Immediate Red-Flag Escalation:** Detects urgent symptoms (e.g., chest pain/tightness, shortness of breath, syncope, heavy bleeding), halts routine questions, displays emergency guidance (`112`), and pins the session to the top of the clinician queue.
+
+### Clinician Workspace (`/doctor` & `/doctor/[id]`)
+- **Live Triage Queue (`/doctor`):** Auto-syncs every 5 seconds (`LIVE · 5s`), prioritizing `Urgent` cases above `Needs Review` and `Verified`, with interactive KPI filters.
+- **Structured Chart & Verbatim Quotes (`/doctor/[id]`):** Displays normalized clinical fields alongside the patient's `Patient's Own Words` quotes and `Read Aloud` playback.
+- **Dictation Diff & Verification:** Dictate edits via mic or **Wispr Flow**, review an inline `- / +` diff, click `Accept draft`, and click `Sign & Verify`.
+- **Export:** 1-click `Copy Note` and clean `Print / PDF` (`@media print`) export.
+
+---
+
+## Quick Start (Docker)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).  
+The container starts with zero required configuration (`GEMINI_API_KEY` is optional) and includes two pre-seeded synthetic patients in `/doctor`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To enable live Gemini extraction, transcription, and dictation diffs, create `.env.local` from `.env.example`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.example .env.local
+```
 
-## Learn More
+Set:
+```env
+GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-3.8-flash
+```
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Local Development
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+npm run dev
+```
 
-## Deploy on Vercel
+### Verification Commands
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run lint
+npx tsc --noEmit
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   ├── page.tsx                  # Overview & workflow preview
+│   ├── patient/page.tsx          # Multilingual voice intake
+│   ├── doctor/page.tsx           # Live clinician triage queue
+│   ├── doctor/[id]/page.tsx      # Clinical chart, dictation diff & sign-off
+│   └── api/
+│       ├── converse/route.ts     # Multilingual intake & red-flag detection
+│       ├── transcribe/route.ts   # Audio transcription fallback
+│       ├── dictate/route.ts      # Clinician dictation diff generator
+│       └── sessions/             # In-memory session store & approval routes
+└── lib/
+    ├── schemas.ts                # Zod schemas & language metadata
+    ├── gemini.ts                 # Gemini client with timeout & circuit breaker
+    ├── demo-fallback.ts          # Deterministic offline/fallback extractor
+    ├── speech.ts                 # Web Speech API, TTS & MediaRecorder helpers
+    └── store.ts                  # Pre-seeded synthetic session store
+```
+
+---
+
+## Free Hosting
+
+- **Render (Docker Web Service — Recommended):** Connect this GitHub repository, choose **Docker**, set `PORT=3000` (and optional `GEMINI_API_KEY` / `GEMINI_MODEL`), and deploy on the Free tier for an HTTPS URL (required by browsers for microphone access) with persistent in-memory sessions while the container is awake.
+- **Vercel (Hobby Tier):** Import the GitHub repository and add `GEMINI_API_KEY` / `GEMINI_MODEL` in Environment Variables (note: serverless functions do not share in-memory session state across cold starts).
+
+---
+
+## Idea Deck
+
+- [AwaazCare_Idea_Deck.pdf](./AwaazCare_Idea_Deck.pdf)
